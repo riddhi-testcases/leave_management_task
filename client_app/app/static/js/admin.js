@@ -16,7 +16,14 @@ function loadAdminLeaves() {
   if ($("#dateTo").val()) params.date_to = $("#dateTo").val();
   $.get("/client/leaves", params).done(function (data) {
     $("#adminLeaveTable").empty();
-    (data.leave_requests || []).forEach(function (leave) {
+    const leaves = data.leave_requests || [];
+    if (leaves.length === 0) {
+      const row = $("<tr>");
+      $("<td>").attr("colspan", "8").addClass("empty-state").text("No leave requests match these filters.")
+        .appendTo(row);
+      $("#adminLeaveTable").append(row);
+    }
+    leaves.forEach(function (leave) {
       const row = $("<tr>");
       $("<td>").text(leave.id).appendTo(row);
       $("<td>").text(leave.employee_name + " (#" + leave.employee_id + ")").appendTo(row);

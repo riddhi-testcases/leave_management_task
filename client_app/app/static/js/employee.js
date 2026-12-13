@@ -16,6 +16,12 @@ function loadLeaves() {
     $("#pendingCount").text(leaves.filter(x => x.status === "Pending").length);
     $("#approvedCount").text(leaves.filter(x => x.status === "Approved").length);
     $("#rejectedCount").text(leaves.filter(x => x.status === "Rejected").length);
+    if (leaves.length === 0) {
+      const row = $("<tr>");
+      $("<td>").attr("colspan", "7").addClass("empty-state").text("No leave requests found.")
+        .appendTo(row);
+      $("#leaveTableBody").append(row);
+    }
     leaves.forEach(function (leave) {
       const row = $("<tr>");
       $("<td>").text(leave.id).appendTo(row);

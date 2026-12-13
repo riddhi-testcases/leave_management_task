@@ -1,19 +1,22 @@
 {% extends "base.html" %}
 {% block title %}Login{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-5">
-    <div class="card shadow-sm">
+<div class="login-page">
+  <div class="row justify-content-center w-100">
+  <div class="col-sm-10 col-md-6 col-lg-4">
+    <div class="card login-card shadow-sm">
       <div class="card-body p-4">
-        <h3 class="mb-3">Sign in</h3>
+        <h3 class="login-title mb-1">Employee Leave Portal</h3>
+        <p class="text-muted mb-4">Sign in to continue</p>
         <form id="loginForm">
-          <div class="mb-3"><label class="form-label">Email</label><input id="email" type="email" class="form-control" required></div>
-          <div class="mb-3"><label class="form-label">Password</label><input id="password" type="password" class="form-control" required></div>
+          <div class="mb-3"><label class="form-label" for="email">Email</label><input id="email" type="email" class="form-control" autocomplete="username" required></div>
+          <div class="mb-3"><label class="form-label" for="password">Password</label><input id="password" type="password" class="form-control" autocomplete="current-password" required></div>
           <button id="loginButton" class="btn btn-primary w-100" type="submit">Login</button>
         </form>
-        <div id="loginLoading" class="text-center d-none mt-3">Signing in...</div>
+        <div id="loginLoading" class="loading-text text-center d-none">Signing in...</div>
       </div>
     </div>
+  </div>
   </div>
 </div>
 {% endblock %}

@@ -12,10 +12,12 @@
   {% if session.user %}
   <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
     <div class="container">
-      <a class="navbar-brand" href="#">Leave Management</a>
-      <div class="ms-auto">
-        <span class="text-white me-3">{{ session.user.full_name }} ({{ session.user.role }})</span>
-        <button id="logoutButton" class="btn btn-outline-light btn-sm">Logout</button>
+      <a class="navbar-brand" href="{{ '/admin/dashboard' if session.user.role == 'Admin' else '/employee/dashboard' }}">
+        Leave Management
+      </a>
+      <div class="d-flex align-items-center ms-auto">
+        <span class="text-white-50 me-3 d-none d-md-inline">{{ session.user.full_name }} · {{ session.user.role }}</span>
+        <button id="logoutButton" class="btn btn-outline-light btn-sm" type="button">Logout</button>
       </div>
     </div>
   </nav>

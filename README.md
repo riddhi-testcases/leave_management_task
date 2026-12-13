@@ -149,6 +149,31 @@ Perform and capture these items after the applications are running:
 
 Do not use fabricated screenshots or test output.
 
+## Creating demonstration evidence
+
+Use your own screenshots or a short screen recording after starting both applications. Do not submit edited or fabricated evidence.
+
+Capture:
+
+1. API and Client terminal windows started on ports `5001` and `5000`.
+2. The SQLite tables `employee` and `leave_request` and their relationship.
+3. Employee login, leave creation, AJAX table refresh, edit, and cancel.
+4. An ownership-denial attempt using another Employee's leave ID.
+5. Admin login, status/employee/date filtering, approval, rejection, and updated status.
+6. Logout followed by a protected-page redirect to `/login`.
+7. Cache evidence: load a list twice, show a cache hit, mutate a leave, then show a fresh result.
+8. Log entries for login, cache, created/updated/approved/rejected actions, and denied actions.
+9. A terminal showing `python -m pytest -v` with the genuine final result.
+
+To capture test evidence:
+
+```powershell
+cd C:\Users\KIIT\Desktop\Assignment5\leave_management
+python -m pytest -v
+```
+
+Save the output as evidence only if it matches the result shown in the terminal.
+
 ## Git submission
 
 Initialize and create meaningful commits during development:

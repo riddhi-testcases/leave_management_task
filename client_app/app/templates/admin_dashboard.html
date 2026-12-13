@@ -1,15 +1,20 @@
 {% extends "base.html" %}
 {% block title %}Admin Dashboard{% endblock %}
 {% block content %}
-<h3 class="mb-3">All Leave Requests</h3>
-<div class="row g-2 mb-3">
-  <div class="col-md-3"><select id="statusFilter" class="form-select"><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option></select></div>
-  <div class="col-md-3"><input id="employeeFilter" class="form-control" type="number" min="1" placeholder="Employee ID"></div>
-  <div class="col-md-3"><input id="dateFrom" class="form-control" type="date"></div>
-  <div class="col-md-3"><input id="dateTo" class="form-control" type="date"></div>
+<h3 class="page-title mb-1">All Leave Requests</h3>
+<p class="text-muted mb-3">Filter and process employee leave requests</p>
+<div class="card mb-3">
+<div class="card-body">
+<div class="row g-2">
+  <div class="col-sm-6 col-lg-3"><label class="form-label" for="statusFilter">Status</label><select id="statusFilter" class="form-select"><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option></select></div>
+  <div class="col-sm-6 col-lg-3"><label class="form-label" for="employeeFilter">Employee ID</label><input id="employeeFilter" class="form-control" type="number" min="1" placeholder="All employees"></div>
+  <div class="col-sm-6 col-lg-3"><label class="form-label" for="dateFrom">Start date from</label><input id="dateFrom" class="form-control" type="date"></div>
+  <div class="col-sm-6 col-lg-3"><label class="form-label" for="dateTo">Start date to</label><input id="dateTo" class="form-control" type="date"></div>
 </div>
-<div id="loadingIndicator" class="text-center d-none">Loading requests...</div>
-<div class="table-responsive"><table class="table table-striped align-middle">
+</div>
+</div>
+<div id="loadingIndicator" class="loading-text text-center d-none">Loading requests...</div>
+<div class="card table-card table-responsive"><table class="table table-hover align-middle">
   <thead><tr><th>ID</th><th>Employee</th><th>Type</th><th>Dates</th><th>Reason</th><th>Status</th><th>Comment</th><th>Actions</th></tr></thead>
   <tbody id="adminLeaveTable"></tbody>
 </table></div>
