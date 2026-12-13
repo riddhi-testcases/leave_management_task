@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-3">All Leave Requests</h3>
+<div class="row g-2 mb-3">
+  <div class="col-md-3"><select id="statusFilter" class="form-select"><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option></select></div>
+  <div class="col-md-3"><input id="employeeFilter" class="form-control" type="number" min="1" placeholder="Employee ID"></div>
+  <div class="col-md-3"><input id="dateFrom" class="form-control" type="date"></div>
+  <div class="col-md-3"><input id="dateTo" class="form-control" type="date"></div>
+</div>
+<div id="loadingIndicator" class="text-center d-none">Loading requests...</div>
+<div class="table-responsive"><table class="table table-striped align-middle">
+  <thead><tr><th>ID</th><th>Employee</th><th>Type</th><th>Dates</th><th>Reason</th><th>Status</th><th>Comment</th><th>Actions</th></tr></thead>
+  <tbody id="adminLeaveTable"></tbody>
+</table></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/admin.js') }}"></script>{% endblock %}
