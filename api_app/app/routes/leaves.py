@@ -123,11 +123,9 @@ def update_leave(leave_id):
     leave = db.session.get(LeaveRequest, leave_id)
     if not leave:
         return jsonify({"error": "Leave request not found"}), 404
-    if role == "Employee" and leave.employee_id != employee_id:
+    if leave.employee_id != employee_id:
         current_app.logger.warning("event=OWNERSHIP_VIOLATION actor_id=%s request_id=%s", employee_id, leave_id)
         return jsonify({"error": "Cannot update another employee's request"}), 403
-    if role != "Employee":
-        return jsonify({"error": "Unauthorized role"}), 403
     if leave.status != "Pending":
         return jsonify({"error": "Only pending requests can be updated"}), 400
     data = request.get_json(silent=True)
@@ -195,8 +193,11 @@ def decide_leave(leave_id):
     status = data.get("status")
     if status not in {"Approved", "Rejected"}:
         return jsonify({"error": "Status must be Approved or Rejected"}), 400
+    admin_comment = data.get("admin_comment")
+    if admin_comment is not None and not isinstance(admin_comment, str):
+        return jsonify({"error": "admin_comment must be text"}), 400
     leave.status = status
-    leave.admin_comment = (data.get("admin_comment") or "").strip() or None
+    leave.admin_comment = admin_comment.strip() or None if admin_comment is not None else None
     db.session.commit()
     invalidate_leave_cache()
     event = "LEAVE_APPROVED" if status == "Approved" else "LEAVE_REJECTED"

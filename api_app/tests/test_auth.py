@@ -52,3 +52,16 @@ def test_normal_responses_do_not_expose_passwords_or_secrets(client):
     assert "password_hash" not in leaves_text
     assert "access_token" not in leaves_text
     assert "secret_key" not in leaves_text
+
+
+def test_unexpected_api_error_returns_safe_response(app, client):
+    app.config["PROPAGATE_EXCEPTIONS"] = False
+
+    @app.get("/test/unexpected-error")
+    def unexpected_error():
+        raise RuntimeError("internal detail must not be returned")
+
+    response = client.get("/test/unexpected-error")
+    assert response.status_code == 500
+    assert response.get_json() == {"error": "An unexpected server error occurred"}
+    assert b"internal detail" not in response.data

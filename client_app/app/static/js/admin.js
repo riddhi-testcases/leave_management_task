@@ -3,6 +3,17 @@ function showAlert(message, type) {
   $("<div>").addClass("alert alert-" + type).text(message).appendTo("#alertArea");
 }
 
+function handleRequestError(xhr, fallback) {
+  if (xhr.status === 401) {
+    window.location.href = "/login";
+    return;
+  }
+  const message = xhr.responseJSON && xhr.responseJSON.error
+    ? xhr.responseJSON.error
+    : fallback;
+  showAlert(message, "danger");
+}
+
 function statusBadge(status) {
   return $("<span>").addClass("status-badge status-" + status).text(status);
 }
@@ -47,8 +58,7 @@ function loadAdminLeaves() {
       $("#adminLeaveTable").append(row);
     });
   }).fail(function (xhr) {
-    if (xhr.status === 401) window.location.href = "/login";
-    else showAlert(xhr.responseJSON.error || "Unable to load requests", "danger");
+    handleRequestError(xhr, "Unable to load requests");
   }).always(function () { $("#loadingIndicator").addClass("d-none"); });
 }
 
@@ -62,7 +72,7 @@ function decide(id, status, comment) {
     contentType: "application/json",
     data: JSON.stringify({ status: status, admin_comment: comment })
   }).done(function () { showAlert("Request " + status.toLowerCase() + ".", "success"); loadAdminLeaves(); })
-    .fail(function (xhr) { showAlert(xhr.responseJSON.error || "Unable to process request", "danger"); })
+    .fail(function (xhr) { handleRequestError(xhr, "Unable to process request"); })
     .always(function () { buttons.prop("disabled", false); });
 }
 

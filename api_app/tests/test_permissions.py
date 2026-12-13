@@ -159,3 +159,25 @@ def test_admin_rejects_invalid_decision_status(app, client):
     with app.app_context():
         leave = db.session.get(LeaveRequest, leave_id)
         assert leave.status == "Pending"
+
+
+def test_admin_comment_must_be_text_and_rejection_does_not_change_request(app, client):
+    employee_headers = auth_header(client, "employee@example.com", "employee-pass")
+    created = client.post("/api/leaves", headers=employee_headers, json={
+        "leave_type": "Casual",
+        "start_date": "2026-10-25",
+        "end_date": "2026-10-26",
+        "reason": "Comment validation",
+    })
+    leave_id = created.get_json()["leave_request"]["id"]
+    admin_headers = auth_header(client, "admin@example.com", "admin-pass")
+    response = client.patch(
+        "/api/leaves/%s/decision" % leave_id,
+        headers=admin_headers,
+        json={"status": "Approved", "admin_comment": {"unexpected": "object"}},
+    )
+    assert response.status_code == 400
+    with app.app_context():
+        leave = db.session.get(LeaveRequest, leave_id)
+        assert leave.status == "Pending"
+        assert leave.admin_comment is None

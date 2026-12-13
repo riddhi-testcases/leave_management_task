@@ -1,8 +1,12 @@
+from api_app.app.extensions import cache
+from api_app.app.extensions import db
+from api_app.app.models import Employee
+
+
 def auth_header(client, email, password):
     response = client.post("/api/auth/login", json={"email": email, "password": password})
     assert response.status_code == 200
     return {"Authorization": "Bearer " + response.get_json()["access_token"]}
-from api_app.app.extensions import cache
 
 
 def test_cache_refreshed_after_create(client):
@@ -10,7 +14,6 @@ def test_cache_refreshed_after_create(client):
     before = client.get("/api/leaves", headers=headers)
     assert before.status_code == 200
     assert len(before.get_json()["leave_requests"]) == 0
-    cache_key_count = len(cache.cache._cache)
     created = client.post("/api/leaves", headers=headers, json={
         "leave_type": "Casual", "start_date": "2026-08-10",
         "end_date": "2026-08-11", "reason": "Cache test",
@@ -20,14 +23,49 @@ def test_cache_refreshed_after_create(client):
     assert len(after.get_json()["leave_requests"]) == 1
 
 
-def test_employee_cache_isolated_by_id(client):
+def test_employee_cache_isolated_by_id(app, client):
+    with app.app_context():
+        second_employee = Employee(
+            full_name="Second Employee",
+            email="second@example.com",
+            role="Employee",
+        )
+        second_employee.set_password("second-pass")
+        db.session.add(second_employee)
+        db.session.commit()
+
     employee_headers = auth_header(client, "employee@example.com", "employee-pass")
-    first = client.get("/api/leaves", headers=employee_headers)
-    assert first.status_code == 200
+    first_request = client.post("/api/leaves", headers=employee_headers, json={
+        "leave_type": "Casual",
+        "start_date": "2026-09-10",
+        "end_date": "2026-09-11",
+        "reason": "First employee request",
+    })
+    assert first_request.status_code == 201
+
+    second_headers = auth_header(client, "second@example.com", "second-pass")
+    second_request = client.post("/api/leaves", headers=second_headers, json={
+        "leave_type": "Sick",
+        "start_date": "2026-09-12",
+        "end_date": "2026-09-13",
+        "reason": "Second employee request",
+    })
+    assert second_request.status_code == 201
+
+    first_list = client.get("/api/leaves", headers=employee_headers).get_json()["leave_requests"]
+    second_list = client.get("/api/leaves", headers=second_headers).get_json()["leave_requests"]
+    assert [item["id"] for item in first_list] == [first_request.get_json()["leave_request"]["id"]]
+    assert [item["id"] for item in second_list] == [second_request.get_json()["leave_request"]["id"]]
+
     admin_headers = auth_header(client, "admin@example.com", "admin-pass")
-    admin = client.get("/api/leaves", headers=admin_headers)
-    assert admin.status_code == 200
-    assert set(admin.get_json()) == {"leave_requests"}
+    admin_list = client.get("/api/leaves", headers=admin_headers)
+    assert admin_list.status_code == 200
+    assert {
+        item["id"] for item in admin_list.get_json()["leave_requests"]
+    } == {
+        first_request.get_json()["leave_request"]["id"],
+        second_request.get_json()["leave_request"]["id"],
+    }
 
 
 def test_create_update_delete_and_decision_invalidate_cache(client):

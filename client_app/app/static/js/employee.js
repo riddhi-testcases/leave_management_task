@@ -3,6 +3,17 @@ function showAlert(message, type) {
   $("<div>").addClass("alert alert-" + type).text(message).appendTo("#alertArea");
 }
 
+function handleRequestError(xhr, fallback) {
+  if (xhr.status === 401) {
+    window.location.href = "/login";
+    return;
+  }
+  const message = xhr.responseJSON && xhr.responseJSON.error
+    ? xhr.responseJSON.error
+    : fallback;
+  showAlert(message, "danger");
+}
+
 function statusBadge(status) {
   return $("<span>").addClass("status-badge status-" + status).text(status);
 }
@@ -47,7 +58,7 @@ function loadLeaves() {
             $.ajax({ url: "/client/leaves/" + leave.id, method: "DELETE" }).done(function () {
             showAlert("Leave request cancelled.", "success");
             loadLeaves();
-            }).fail(function (xhr) { showAlert(xhr.responseJSON.error || "Unable to cancel", "danger"); })
+            }).fail(function (xhr) { handleRequestError(xhr, "Unable to cancel"); })
               .always(function () { cancelButton.prop("disabled", false); });
         }).appendTo(actions);
       }
@@ -55,8 +66,7 @@ function loadLeaves() {
       $("#leaveTableBody").append(row);
     });
   }).fail(function (xhr) {
-    if (xhr.status === 401) window.location.href = "/login";
-    else showAlert(xhr.responseJSON.error || "Unable to load requests", "danger");
+    handleRequestError(xhr, "Unable to load requests");
   }).always(function () { $("#loadingIndicator").addClass("d-none"); });
 }
 
@@ -76,7 +86,7 @@ $("#leaveForm").on("submit", function (event) {
       showAlert(response.message || "Leave request submitted.", "success");
       $("#leaveForm")[0].reset();
     })
-    .fail(function (xhr) { showAlert(xhr.responseJSON.error || "Unable to submit", "danger"); })
+    .fail(function (xhr) { handleRequestError(xhr, "Unable to submit"); })
     .always(function () { button.prop("disabled", false); });
 });
 
@@ -97,7 +107,7 @@ $("#editForm").on("submit", function (event) {
       bootstrap.Modal.getInstance(document.getElementById("editModal")).hide();
       showAlert("Leave request updated.", "success");
       loadLeaves();
-    }).fail(function (xhr) { showAlert(xhr.responseJSON.error || "Unable to update", "danger"); })
+    }).fail(function (xhr) { handleRequestError(xhr, "Unable to update"); })
     .always(function () { submitButton.prop("disabled", false); });
 });
 
