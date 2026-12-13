@@ -153,26 +153,109 @@ Do not use fabricated screenshots or test output.
 
 Use your own screenshots or a short screen recording after starting both applications. Do not submit edited or fabricated evidence.
 
-Capture:
+### Start both applications
 
-1. API and Client terminal windows started on ports `5001` and `5000`.
-2. The SQLite tables `employee` and `leave_request` and their relationship.
-3. Employee login, leave creation, AJAX table refresh, edit, and cancel.
-4. An ownership-denial attempt using another Employee's leave ID.
-5. Admin login, status/employee/date filtering, approval, rejection, and updated status.
-6. Logout followed by a protected-page redirect to `/login`.
-7. Cache evidence: load a list twice, show a cache hit, mutate a leave, then show a fresh result.
-8. Log entries for login, cache, created/updated/approved/rejected actions, and denied actions.
-9. A terminal showing `python -m pytest -v` with the genuine final result.
+Open two PowerShell terminals in VS Code. In the first:
 
-To capture test evidence:
+```powershell
+cd C:\Users\KIIT\Desktop\Assignment5\leave_management
+python api_app\run.py
+```
+
+In the second:
+
+```powershell
+cd C:\Users\KIIT\Desktop\Assignment5\leave_management
+python client_app\run.py
+```
+
+Open `http://127.0.0.1:5000` in the browser. Capture each terminal showing the API on port `5001` and Client on port `5000`.
+
+### Show the database tables and relationship
+
+Open `C:\Users\KIIT\Desktop\Assignment5\leave_management\leave.db` with DB Browser for SQLite. Select **Database Structure** and capture the `employee` and `leave_request` tables. In **Execute SQL**, run:
+
+```sql
+PRAGMA foreign_key_list(leave_request);
+```
+
+Capture the result showing `employee_id` references `employee.id`. Or run from a third PowerShell terminal:
+
+```powershell
+cd C:\Users\KIIT\Desktop\Assignment5\leave_management
+@'
+import sqlite3
+db = sqlite3.connect("leave.db")
+print(db.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").fetchall())
+print(db.execute("PRAGMA foreign_key_list(leave_request)").fetchall())
+'@ | python -
+```
+
+### Show Employee login and AJAX workflows
+
+Log in with the demo Employee account configured during initialization. Select **New Leave Request**, enter a valid leave type, date range and reason, then submit. Capture the success message: the form should not redirect or reload. Select **Back to dashboard** and capture the new request in the table, which is loaded through AJAX. While staying on the dashboard, edit and cancel a Pending request and capture the table updates.
+
+### Show a real 403 ownership denial
+
+The database setup creates one demo Employee. To create another for this demonstration, run this once from a third terminal (it adds a row, not a table):
+
+```powershell
+cd C:\Users\KIIT\Desktop\Assignment5\leave_management\api_app
+@'
+from app import create_app
+from app.extensions import db
+from app.models import Employee
+app = create_app()
+with app.app_context():
+    if not Employee.query.filter_by(email="second@example.com").first():
+        person = Employee(full_name="Second Demo Employee", email="second@example.com", role="Employee")
+        person.set_password("Second@123456")
+        db.session.add(person)
+        db.session.commit()
+        print("Second demo Employee created.")
+    else:
+        print("Second demo Employee already exists.")
+'@ | python -
+```
+
+Sign into the Client as `second@example.com` / `Second@123456`, create a request, and note its ID. Log out, then log in as the first Employee. To demonstrate denial directly against the API, first obtain a token by logging into `/api/auth/login` in a REST client such as Postman, then call `GET http://127.0.0.1:5001/api/leaves/<second-employee-request-id>` with the first Employee's `Authorization: Bearer <token>` header. Expect `403`. Do not include tokens in screenshots or save them in project files. The automated test is in `api_app\tests\test_permissions.py`.
+
+### Show Admin filtering and decisions
+
+Log out and sign in as the Admin you configured during database initialization. In the Admin dashboard, choose a status, Employee ID, and date range; capture the filtered results. Approve one Pending request with a comment and reject another; capture each changed status.
+
+### Show logout and protected-route denial
+
+Select **Logout**, then manually navigate to `http://127.0.0.1:5000/employee/dashboard` and capture the redirect to login. To show the API itself rejects missing authentication, run:
+
+```powershell
+curl.exe -i http://127.0.0.1:5001/api/leaves
+```
+
+The expected response is `401 Unauthorized`.
+
+### Show cache hits, invalidation and logs
+
+Visit the Employee dashboard twice (or refresh the request list twice). In a third terminal, read the API log:
+
+```powershell
+Get-Content C:\Users\KIIT\Desktop\Assignment5\leave_management\api_app\instance\logs\api.log -Tail 30
+```
+
+Capture `event=CACHE_MISS` followed by `event=CACHE_HIT`. Create, edit, cancel, approve or reject a request, load the list again, and capture the new cache miss and updated information. The Client log is at `client_app\instance\logs\client.log`; use `Get-Content` with `-Tail 30` to show login/logout events.
+
+### Capture the real test run
+
+From a third PowerShell terminal at the project root:
 
 ```powershell
 cd C:\Users\KIIT\Desktop\Assignment5\leave_management
 python -m pytest -v
 ```
 
-Save the output as evidence only if it matches the result shown in the terminal.
+Capture the complete terminal result and final passed-test count. Tests remain independently runnable; screenshots are supplementary evidence only.
+
+On Windows, press **Win+Shift+S** to capture screenshots. For a short recording, press **Win+Alt+R** to start and stop Xbox Game Bar recording. Keep the relevant browser and terminal output visible. Do not fabricate or alter evidence.
 
 ## Git submission
 

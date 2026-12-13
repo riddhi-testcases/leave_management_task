@@ -72,7 +72,10 @@ $("#leaveForm").on("submit", function (event) {
     reason: $(this).find("[name=reason]").val()
   };
   $.ajax({ url: "/client/leaves", method: "POST", contentType: "application/json", data: JSON.stringify(data) })
-    .done(function () { window.location.href = "/employee/dashboard"; })
+    .done(function (response) {
+      showAlert(response.message || "Leave request submitted.", "success");
+      $("#leaveForm")[0].reset();
+    })
     .fail(function (xhr) { showAlert(xhr.responseJSON.error || "Unable to submit", "danger"); })
     .always(function () { button.prop("disabled", false); });
 });
