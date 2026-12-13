@@ -1,6 +1,5 @@
 import requests
 from flask import Blueprint, render_template, request, jsonify, session, redirect, url_for, current_app
-from flask_wtf.csrf import generate_csrf
 
 client_bp = Blueprint("client", __name__)
 

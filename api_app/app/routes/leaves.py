@@ -2,7 +2,7 @@ from datetime import date
 from flask import Blueprint, jsonify, request, current_app
 from flask_jwt_extended import jwt_required, get_jwt, get_jwt_identity
 from ..extensions import db, cache
-from ..models import Employee, LeaveRequest
+from ..models import LeaveRequest
 
 leaves_bp = Blueprint("leaves", __name__, url_prefix="/api/leaves")
 VALID_STATUSES = {"Pending", "Approved", "Rejected"}
