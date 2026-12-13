@@ -3,37 +3,10 @@ from flask import Blueprint, jsonify, request, current_app
 from flask_jwt_extended import jwt_required, get_jwt, get_jwt_identity
 from ..extensions import db, cache
 from ..models import LeaveRequest
+from ..services.leave_service import validate_leave
 
 leaves_bp = Blueprint("leaves", __name__, url_prefix="/api/leaves")
 VALID_STATUSES = {"Pending", "Approved", "Rejected"}
-
-
-def parse_date(value, field):
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError("%s is required" % field)
-    try:
-        return date.fromisoformat(value)
-    except ValueError:
-        raise ValueError("%s must be a valid YYYY-MM-DD date" % field)
-
-
-def validate_leave(data, require_all=True):
-    if not isinstance(data, dict):
-        raise ValueError("JSON object required")
-    fields = ("leave_type", "start_date", "end_date", "reason")
-    if require_all:
-        missing = [field for field in fields if not isinstance(data.get(field), str) or not data.get(field).strip()]
-        if missing:
-            raise ValueError("Missing required fields: " + ", ".join(missing))
-    if "leave_type" in data and (not isinstance(data["leave_type"], str) or not data["leave_type"].strip()):
-        raise ValueError("leave_type is required")
-    if "reason" in data and (not isinstance(data["reason"], str) or not data["reason"].strip()):
-        raise ValueError("reason is required")
-    start = parse_date(data["start_date"], "start_date") if "start_date" in data else None
-    end = parse_date(data["end_date"], "end_date") if "end_date" in data else None
-    if start and end and end < start:
-        raise ValueError("end_date cannot precede start_date")
-    return start, end
 
 
 def invalidate_leave_cache():
